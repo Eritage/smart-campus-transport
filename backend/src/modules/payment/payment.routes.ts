@@ -5,8 +5,8 @@ import { PaymentController } from "./payment.controller.js";
 const paymentRouter = Router();
 const paymentController = new PaymentController();
 
-paymentRouter.post("/paystack/webhook", paymentController.paystackWebhookHandler);
-paymentRouter.get("/paystack/callback", paymentController.paystackCallbackHandler);
+paymentRouter.post("/novac/webhook", paymentController.novacWebhookHandler);
+paymentRouter.get("/novac/callback", paymentController.novacCallbackHandler);
 paymentRouter.get("/mock/:reference", publicIpLimiter, paymentController.mockCheckoutHandler);
 paymentRouter.post("/mock/:reference/confirm", publicIpLimiter, paymentController.mockConfirmHandler);
 

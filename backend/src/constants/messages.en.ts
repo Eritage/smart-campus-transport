@@ -60,8 +60,9 @@ export const messages: Record<MessageKey, string> = {
   [MessageKey.PAYMENT_ALREADY_PROCESSED]: "Payment already processed",
   [MessageKey.PAYMENT_INIT_FAILED]: "Could not start payment, please try again",
   [MessageKey.PAYMENT_AMOUNT_MISMATCH]: "Payment amount does not match the ticket fare",
-  [MessageKey.PAYMENT_SIGNATURE_INVALID]: "Invalid payment webhook signature",
-  [MessageKey.MOCK_PAYMENTS_DISABLED]: "Mock payments are disabled on this server",
+  [MessageKey.PAYMENT_WEBHOOK_REJECTED]: "Payment webhook rejected: unknown source",
+  [MessageKey.PAYMENT_NOT_SUCCESSFUL]: "Payment has not been completed",
+  [MessageKey.MOCK_PAYMENTS_DISABLED]: "Test payments are disabled on this server",
 
   // QUEUE
   [MessageKey.QUEUE_JOINED_SUCCESSFULLY]: "You have joined the queue",

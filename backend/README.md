@@ -29,8 +29,9 @@ In a second terminal, `npm run demo:flow` runs the whole journey against the API
 | `APP_URL` | Public URL of the API (payment callbacks, QR image links). Defaults to `RENDER_EXTERNAL_URL` on Render |
 | `APP_ORIGIN` | Allowed frontend origin(s), comma separated, or `*` |
 | `JWT_SECRET`, `JWT_REFRESH_SECRET` | ≥ 32 characters |
-| `PAYMENT_PROVIDER` | `MOCK` (built-in test checkout, no keys) or `PAYSTACK` |
-| `PAYSTACK_SECRET_KEY` | Your `sk_test_…` key when using Paystack. Set the webhook URL to `{APP_URL}/api/v1/payments/paystack/webhook` |
+| `PAYMENT_PROVIDER` | `MOCK` (built-in test checkout, no keys) or `NOVAC` |
+| `NOVAC_PUBLIC_KEY`, `NOVAC_SECRET_KEY` | From the Novac dashboard (use test keys first). Public key starts checkout, secret key verifies payments |
+| `NOVAC_WEBHOOK_IPS`, `NOVAC_ENFORCE_WEBHOOK_IP` | Novac sends webhooks from `18.233.137.110`. Set enforce to `true` to reject other IPs |
 | `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID` | From Meta's free WhatsApp Cloud API test number. Leave empty to use only the simulator |
 | `WHATSAPP_VERIFY_TOKEN` | Must match what you enter in the Meta webhook settings |
 | `WHATSAPP_APP_SECRET` | Optional. Enables webhook signature checks |
@@ -51,7 +52,7 @@ src/
     transport/bus         fleet management + public live positions
     student/ticket        buy ticket, ticket status, QR PNG
     student/queue         join / status / leave virtual queue
-    payment               Paystack init, signed webhook, callback, mock checkout
+    payment               Novac checkout, webhook + verify, callback, mock checkout
     dispatch              demand per stop, recommendations, approve / cancel, dashboard
     driver/trip           assignment, GPS, arrived, scan, depart, complete
     whatsapp              Cloud API webhook, bot state machine, simulator
@@ -80,8 +81,8 @@ Base URL: `/api/v1`. All responses use `{ success, message, code, data }`. Error
 | GET | `/tickets/:reference` | student | Ticket status |
 | GET | `/tickets/:reference/qr.png` | student | QR image (paid tickets only) |
 | GET | `/tickets/student/:phone` | student | Recent tickets |
-| POST | `/payments/paystack/webhook` | Paystack | Signature-verified, idempotent |
-| GET | `/payments/paystack/callback` | browser | Redirect after paying |
+| POST | `/payments/novac/webhook` | Novac | Source-IP checked, re-verified with Novac, idempotent |
+| GET | `/payments/novac/callback?reference=` | browser | Novac redirects here after paying; verifies and shows the result |
 | GET · POST | `/payments/mock/:reference` · `/confirm` | dev | Test checkout (MOCK mode only) |
 | POST | `/queue` | student | `{ phone, ticketReference, stopId }` returns position |
 | GET | `/queue/:ticketReference` | student | Position, assigned bus, ETA |
@@ -127,11 +128,11 @@ Prefer Neon or Supabase for the database? Create a free Postgres there and set `
 
 **WhatsApp (optional):** create an app at developers.facebook.com → WhatsApp → use the free test number. Add the token and phone number ID to the env, then set the webhook to `{APP_URL}/webhooks/whatsapp` with your verify token, subscribed to `messages`.
 
-**Paystack (optional):** create a free account, copy the test secret key, set `PAYMENT_PROVIDER=PAYSTACK`, and set the webhook URL in the Paystack dashboard.
+**Novac:** in the Novac dashboard go to Settings → API, copy the test public and secret keys, and set the test webhook URL to `{APP_URL}/api/v1/payments/novac/webhook`. Then set `PAYMENT_PROVIDER=NOVAC`. Checkout uses `POST /api/v1/initiate`, and every payment is confirmed with `GET /api/v1/checkout/{ref}/verify` before a ticket is issued.
 
 ## Security notes
 
-- Payments are trusted only from the signed Paystack webhook (HMAC SHA-512 over the raw body) or a server-side verify call, never from the client.
+- Novac webhooks are not signed, so they are never trusted on their own. Each one triggers a server-side call to Novac's verify API, and we check that the status is `successful`, the reference matches, the currency is NGN and `amount` covers the fare. Redirect callbacks are verified the same way.
 - Payment confirmation is idempotent (unique reference + conditional update).
 - Ticket scanning uses conditional updates inside one transaction. A ticket can't board twice, and a bus can't exceed capacity even with simultaneous scans.
 - Student endpoints identify students by phone number. For production, add WhatsApp-OTP verification for the web endpoints.

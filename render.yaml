@@ -23,7 +23,9 @@ services:
         value: "*"
       - key: PAYMENT_PROVIDER
         value: MOCK
-      - key: PAYSTACK_SECRET_KEY
+      - key: NOVAC_PUBLIC_KEY
+        sync: false
+      - key: NOVAC_SECRET_KEY
         sync: false
       - key: WHATSAPP_TOKEN
         sync: false

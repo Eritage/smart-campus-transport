@@ -39,6 +39,7 @@ export class TicketService {
     const destination = await StopService.getStopById(data.destinationStopId);
     const settings = await SettingsService.getSettings();
     const reference = generateTicketReference();
+    const paymentReference = PaymentService.generatePaymentReference(reference);
 
     const ticket = await prisma.ticket.create({
       data: {
@@ -51,7 +52,7 @@ export class TicketService {
           create: {
             amount: destination.fare,
             provider: PaymentService.provider,
-            reference, // ticket reference doubles as the payment reference (idempotency key)
+            reference: paymentReference, // unique per attempt; idempotency key for webhooks
           },
         },
       },
@@ -59,9 +60,11 @@ export class TicketService {
     });
 
     const checkoutUrl = await PaymentService.initializePayment({
-      reference,
+      paymentReference,
       amount: destination.fare,
       phone: student.phone,
+      name: student.name,
+      destination: destination.name,
     });
 
     return { ticket, checkoutUrl };

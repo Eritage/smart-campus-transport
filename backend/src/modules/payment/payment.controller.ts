@@ -5,38 +5,36 @@ import { MessageKey } from "../../constants/messageKeys.js";
 import { messages } from "../../constants/messages.en.js";
 import { OK } from "../../constants/http.js";
 import { PaymentStatus } from "../../generated/prisma/client.js";
+import logger from "../../config/logger.js";
 import {
+  novacCallbackQuerySchema,
+  novacWebhookSchema,
   paymentReferenceParamSchema,
-  paystackCallbackQuerySchema,
-  paystackEventSchema,
 } from "./payment.schema.js";
 import { PaymentService } from "./payment.service.js";
 import { mockCheckoutPage, paymentResultPage } from "./payment.pages.js";
 
 export class PaymentController {
-  /** Paystack -> us. Signature is verified against the raw body before anything else. */
-  paystackWebhookHandler = catchErrors(async (req: Request, res: Response) => {
-    PaymentService.verifyPaystackSignature(
-      req.rawBody,
-      req.headers["x-paystack-signature"] as string | undefined
-    );
-    const event = paystackEventSchema.parse(req.body);
+  /**
+   * Novac -> us. Always answer 200 quickly (Novac retries 3x on non-200),
+   * then verify the transaction with Novac before issuing anything.
+   */
+  novacWebhookHandler = catchErrors(async (req: Request, res: Response) => {
+    PaymentService.checkWebhookSource(req.ip);
+    const event = novacWebhookSchema.parse(req.body);
 
-    const result = await PaymentService.handlePaystackEvent(event);
+    res.status(OK).json({ received: true });
 
-    res.status(OK).json(
-      apiResponse({
-        message: messages[MessageKey.PAYMENT_CONFIRMED],
-        data: result,
-        code: MessageKey.PAYMENT_CONFIRMED,
-      })
+    PaymentService.handleNovacWebhook(event).catch((error) =>
+      logger.error({ err: error }, "Failed to process Novac webhook")
     );
   });
 
-  paystackCallbackHandler = catchErrors(async (req: Request, res: Response) => {
-    const { reference } = paystackCallbackQuerySchema.parse(req.query);
+  /** Student's browser lands here after paying (redirectUrl) */
+  novacCallbackHandler = catchErrors(async (req: Request, res: Response) => {
+    const { reference } = novacCallbackQuerySchema.parse(req.query);
 
-    const { confirmed } = await PaymentService.verifyPaystackTransaction(reference);
+    const { confirmed } = await PaymentService.verifyNovacTransaction(reference);
 
     res.status(OK).type("html").send(paymentResultPage(confirmed, reference));
   });
@@ -48,7 +46,7 @@ export class PaymentController {
 
     res.status(OK).type("html").send(
       mockCheckoutPage({
-        reference,
+        reference: payment.reference,
         amount: payment.amount,
         destination: payment.ticket.destinationStop.name,
         paid: payment.status === PaymentStatus.SUCCESS,
@@ -56,7 +54,7 @@ export class PaymentController {
     );
   });
 
-  /** Simulates the provider webhook. Accepts form posts (checkout page) and JSON (Postman / frontend). */
+  /** Simulates a successful Novac payment. Accepts form posts (checkout page) and JSON (Postman / frontend). */
   mockConfirmHandler = catchErrors(async (req: Request, res: Response) => {
     const { reference } = paymentReferenceParamSchema.parse(req.params);
 
@@ -76,6 +74,6 @@ export class PaymentController {
       );
       return;
     }
-    res.status(OK).type("html").send(paymentResultPage(true, reference));
+    res.status(OK).type("html").send(paymentResultPage(true, result.ticketReference));
   });
 }

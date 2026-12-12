@@ -35,7 +35,7 @@ export const mockCheckoutPage = ({
 <p>Amount <b>${formatNaira(amount)}</b></p>
 <form method="post" action="/api/v1/payments/mock/${encodeURIComponent(reference)}/confirm">
 <button type="submit">Pay ${formatNaira(amount)} (test mode)</button></form>
-<small>Test checkout. No real money is charged. Set PAYMENT_PROVIDER=PAYSTACK to use Paystack test mode.</small>`
+<small>Test checkout. No real money is charged. Set PAYMENT_PROVIDER=NOVAC to use Novac.</small>`
   );
 
 export const paymentResultPage = (success: boolean, reference: string) =>

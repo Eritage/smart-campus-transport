@@ -10,7 +10,7 @@ Digital bus ticketing, virtual queues and live bus dispatch for Obafemi Awolowo 
 
 | Folder | What it is |
 |---|---|
-| [`backend/`](backend) | Node.js + TypeScript + Express 5 + Prisma 7 + PostgreSQL API, Socket.IO real-time, WhatsApp bot, Paystack payments |
+| [`backend/`](backend) | Node.js + TypeScript + Express 5 + Prisma 7 + PostgreSQL API, Socket.IO real-time, WhatsApp bot, Novac payments |
 | [`docs/`](docs) | Clickable demo prototype (single HTML page). Served by GitHub Pages |
 | `render.yaml` | One-click free deployment of the API + Postgres on Render |
 
@@ -19,7 +19,7 @@ Digital bus ticketing, virtual queues and live bus dispatch for Obafemi Awolowo 
 ```
 Student (WhatsApp) ──► WhatsApp Cloud API ──► /webhooks/whatsapp ──► Bot ──┐
                                                                           ▼
-Paystack ──(signed webhook)──► /api/v1/payments ──►  Backend (Express + Prisma) ◄──► PostgreSQL
+Novac ──(webhook + verify API)──► /api/v1/payments ──►  Backend (Express + Prisma) ◄──► PostgreSQL
                                                           │  Socket.IO
                               ┌───────────────────────────┴───────────────────────────┐
                         Coordinator dashboard                                     Driver web app
@@ -27,7 +27,7 @@ Paystack ──(signed webhook)──► /api/v1/payments ──►  Backend (Ex
 ```
 
 1. A student messages the transport number and picks **Buy a ticket**, a destination, and pays.
-2. Paystack calls our webhook. We verify the signature, mark the ticket paid (idempotently), and send a QR code on WhatsApp.
+2. Novac calls our webhook. We re-check the payment with Novac's verify API, mark the ticket paid (idempotently), and send a QR code on WhatsApp.
 3. The student joins the virtual queue at a stop, by picking it or sharing their location (we snap to the nearest stop).
 4. When a stop reaches the alert level, the dashboard recommends the nearest idle bus. The coordinator approves it.
 5. The driver's phone sends GPS. Near the stop, the bus switches to boarding and students are notified.

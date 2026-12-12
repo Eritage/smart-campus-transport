@@ -20,9 +20,16 @@ const envSchema = z
     DATABASE_URL: z.url("DATABASE_URL must be a valid URL"),
     JWT_SECRET: z.string().min(32),
     JWT_REFRESH_SECRET: z.string().min(32),
-    PAYMENT_PROVIDER: z.enum(["MOCK", "PAYSTACK"]).default("MOCK"),
-    PAYSTACK_SECRET_KEY: optionalString,
-    PAYSTACK_PLACEHOLDER_EMAIL_DOMAIN: z
+    PAYMENT_PROVIDER: z.enum(["MOCK", "NOVAC"]).default("MOCK"),
+    NOVAC_BASE_URL: z.url().default("https://api.novacpayment.com"),
+    NOVAC_PUBLIC_KEY: optionalString, // used to initiate checkout
+    NOVAC_SECRET_KEY: optionalString, // used server-side to verify transactions
+    NOVAC_WEBHOOK_IPS: z.string().default("18.233.137.110"),
+    NOVAC_ENFORCE_WEBHOOK_IP: z
+      .enum(["true", "false"])
+      .default("false")
+      .transform((value) => value === "true"),
+    PAYMENT_PLACEHOLDER_EMAIL_DOMAIN: z
       .string()
       .default("students.campustransport.ng"),
     WHATSAPP_TOKEN: optionalString,
@@ -32,13 +39,16 @@ const envSchema = z
     WHATSAPP_GRAPH_VERSION: z.string().default("v21.0"),
   })
   .superRefine((env, ctx) => {
-    if (env.PAYMENT_PROVIDER === "PAYSTACK" && !env.PAYSTACK_SECRET_KEY) {
-      ctx.addIssue({
-        path: ["PAYSTACK_SECRET_KEY"],
-        code: "custom",
-        message:
-          "PAYSTACK_SECRET_KEY is required when PAYMENT_PROVIDER=PAYSTACK (use your sk_test_ key)",
-      });
+    if (env.PAYMENT_PROVIDER === "NOVAC") {
+      for (const key of ["NOVAC_PUBLIC_KEY", "NOVAC_SECRET_KEY"] as const) {
+        if (!env[key]) {
+          ctx.addIssue({
+            path: [key],
+            code: "custom",
+            message: `${key} is required when PAYMENT_PROVIDER=NOVAC (use your test keys from the Novac dashboard)`,
+          });
+        }
+      }
     }
   });
 

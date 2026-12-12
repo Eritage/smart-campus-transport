@@ -13,7 +13,7 @@ export const configureMiddleware = (app: Express) => {
   app.set("trust proxy", 1);
   app.use(
     express.json({
-      // keep the raw body so Paystack / WhatsApp webhook signatures can be verified
+      // keep the raw body so webhook signatures (e.g. WhatsApp) can be verified
       verify: (req: any, _res, buf) => {
         req.rawBody = buf;
       },

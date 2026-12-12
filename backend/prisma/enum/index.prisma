@@ -35,7 +35,7 @@ enum PaymentStatus {
 }
 
 enum PaymentProvider {
-  PAYSTACK
+  NOVAC
   MOCK
 }
 
