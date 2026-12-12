@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Coordinator dashboard · Campus Transport</title>
+<link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="/assets/app.css">
+</head><body data-role="ADMIN">
+<header class="top"><h1>Coordinator dashboard</h1><span class="pill" id="period">…</span><span class="who" id="who"></span><button class="btn ghost sm hidden" id="logout">Log out</button></header>
+
+<section class="login card hidden" id="login">
+  <h2>Coordinator login</h2>
+  <form><input name="email" type="email" placeholder="Email" value="admin@campustransport.test" required>
+  <input name="password" type="password" placeholder="Password" required>
+  <button class="btn">Log in</button><p class="muted" data-msg></p></form>
+</section>
+
+<main id="app" class="hidden">
+  <div class="kpis" id="kpis"></div>
+  <div id="alerts"></div>
+  <div class="grid2">
+    <div class="card"><h2>Live map</h2><div id="map" class="map"></div></div>
+    <div class="card"><h2>Students waiting per stop <span class="muted" id="thr"></span></h2><div id="demand"></div></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h2>Fleet</h2>
+      <table><thead><tr><th>Bus</th><th>Status</th><th>Pickup</th><th>Seats</th><th></th></tr></thead><tbody id="fleet"></tbody></table>
+    </div>
+    <div class="card"><h2>Live activity</h2><div class="feed" id="feed"><div class="muted">Waiting for activity…</div></div>
+      <h2 style="margin-top:16px">Settings</h2>
+      <form class="row" id="settings"><label>Alert when waiting ≥ <input name="demandThreshold" type="number" min="1" max="200" style="width:90px"></label><button class="btn sm">Save</button></form>
+    </div>
+  </div>
+</main>
+<script src="/vendor/leaflet/leaflet.js"></script>
+<script src="/socket.io/socket.io.js"></script>
+<script src="/assets/api.js"></script>
+<script src="/admin/admin.js"></script>
+</body></html>

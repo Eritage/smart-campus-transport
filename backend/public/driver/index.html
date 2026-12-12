@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Driver app · Campus Transport</title>
+<link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="/assets/app.css">
+<style>main{max-width:640px}#reader{width:100%;border-radius:10px;overflow:hidden}#reader video{border-radius:10px}.big{font-size:40px;font-weight:700;line-height:1}.map{height:220px}</style>
+</head><body data-role="DRIVER">
+<header class="top"><h1 id="title">Driver app</h1><span class="pill" id="status"></span><button class="btn ghost sm hidden" id="logout">Log out</button></header>
+
+<section class="login card hidden" id="login">
+  <h2>Driver login</h2>
+  <form><input name="email" type="email" placeholder="Email" value="driver2@campustransport.test" required>
+  <input name="password" type="password" placeholder="Password" required>
+  <button class="btn">Log in</button><p class="muted" data-msg></p></form>
+</section>
+
+<main id="app" class="hidden">
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <div><div class="big" id="pax">0</div><span class="muted" id="seats"></span></div>
+      <div class="muted" id="plate" style="text-align:right"></div>
+    </div>
+    <div class="meter"><i id="meter" style="width:0"></i></div>
+  </div>
+
+  <div class="card" id="jobCard">
+    <h2>Current pickup</h2>
+    <div id="job"></div>
+    <div id="map" class="map hidden"></div>
+    <div class="row" style="margin-top:10px" id="actions"></div>
+    <p class="muted" id="gpsInfo"></p>
+  </div>
+
+  <div class="card hidden" id="scanCard">
+    <h2>Scan tickets</h2>
+    <div id="result"></div>
+    <div id="reader" class="hidden"></div>
+    <div class="row" style="margin-top:8px">
+      <button class="btn gold" id="camBtn">Open camera</button>
+      <form class="row" id="manual" style="flex:1"><input name="reference" placeholder="Or type OAU-XXXXXXXX" style="flex:1 1 160px;text-transform:uppercase"><button class="btn ghost">Check</button></form>
+    </div>
+    <h2 style="margin-top:14px">Passengers to pick up</h2>
+    <div id="toPick" class="muted"></div>
+  </div>
+</main>
+<script src="/vendor/leaflet/leaflet.js"></script>
+<script src="/vendor/html5-qrcode/html5-qrcode.min.js"></script>
+<script src="/socket.io/socket.io.js"></script>
+<script src="/assets/api.js"></script>
+<script src="/driver/driver.js"></script>
+</body></html>

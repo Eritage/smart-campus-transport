@@ -1,5 +1,6 @@
 import { createServer } from "node:http";
 import express from "express";
+import { fileURLToPath } from "node:url";
 import { ENV, isWhatsappEnabled } from "./config/env.js";
 import { configureRoutes } from "./routes/index.js";
 import { prisma } from "./config/db/index.js";
@@ -10,6 +11,16 @@ import logger from "./config/logger.js";
 
 const app = express();
 configureMiddleware(app);
+// Web apps (coordinator dashboard, driver app, student chat) are served from backend/public.
+// Map + QR scanner libraries are served locally so the demo doesn't depend on a CDN.
+const fromRoot = (path: string) => fileURLToPath(new URL(`../${path}`, import.meta.url));
+app.use("/vendor/leaflet", express.static(fromRoot("node_modules/leaflet/dist")));
+app.use("/vendor/html5-qrcode", express.static(fromRoot("node_modules/html5-qrcode")));
+app.use(
+  express.static(fileURLToPath(new URL("../public", import.meta.url)), {
+    extensions: ["html"],
+  })
+);
 configureRoutes(app);
 app.use(errorHandler);
 

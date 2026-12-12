@@ -21,6 +21,8 @@ In a second terminal, `npm run demo:flow` runs the whole journey against the API
 
 > Stop coordinates in `prisma/seed.ts` are approximate. Replace them with real GPS readings before a pilot.
 
+Then open `http://localhost:4000` for the web apps: `/student/`, `/admin/`, `/driver/`. They're plain HTML + JS in `public/`, served by Express, so there's no separate frontend build. Leaflet and the QR scanner are served from `node_modules` under `/vendor`.
+
 ## Configuration
 
 | Variable | Notes |

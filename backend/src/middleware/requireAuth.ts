@@ -12,13 +12,13 @@ const getBearerToken = (req: Request) => {
   return header?.startsWith("Bearer ") ? header.slice(7) : undefined;
 };
 
-/** Accepts the accessToken cookie (web apps) or an Authorization: Bearer header (mobile / Postman) */
+/** Accepts an Authorization: Bearer header (preferred) or the accessToken cookie */
 export const requireAuth = async (
   req: Request,
   _res: Response,
   next: NextFunction
 ) => {
-  const accessToken = req.cookies?.[ACCESS_TOKEN_COOKIE] ?? getBearerToken(req);
+  const accessToken = getBearerToken(req) ?? req.cookies?.[ACCESS_TOKEN_COOKIE];
 
   appAssert(
     accessToken,

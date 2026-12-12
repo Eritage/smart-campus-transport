@@ -27,11 +27,16 @@ export type StopDemand = Awaited<ReturnType<typeof DispatchService.getDemand>>[n
 export class DispatchService {
   /** Students waiting per stop, split by where they want to go */
   static async getDemand() {
-    const [stops, grouped, activeDispatches] = await Promise.all([
+    const [stops, grouped, assignedGrouped, activeDispatches] = await Promise.all([
       prisma.busStop.findMany({ where: { isActive: true }, orderBy: { name: "asc" } }),
       prisma.queueEntry.groupBy({
         by: ["stopId", "destinationStopId"],
         where: { status: QueueStatus.WAITING },
+        _count: { _all: true },
+      }),
+      prisma.queueEntry.groupBy({
+        by: ["stopId"],
+        where: { status: QueueStatus.ASSIGNED },
         _count: { _all: true },
       }),
       prisma.dispatch.findMany({
@@ -64,7 +69,10 @@ export class DispatchService {
           latitude: stop.latitude,
           longitude: stop.longitude,
         },
+        // waiting = not yet assigned to a bus (drives recommendations)
         waiting: byDestination.reduce((sum, row) => sum + row.count, 0),
+        // assigned = a bus is on its way for them but they haven't boarded yet
+        assigned: assignedGrouped.find((row) => row.stopId === stop.id)?._count._all ?? 0,
         byDestination,
         activeDispatch: dispatch
           ? { id: dispatch.id, bus: dispatch.bus, createdAt: dispatch.createdAt }
@@ -363,7 +371,7 @@ export class DispatchService {
         ticketsSoldToday: ticketsSold,
         revenueToday: revenue._sum.fare ?? 0,
         boardedToday: boarded,
-        waitingNow: demand.reduce((sum, row) => sum + row.waiting, 0),
+        waitingNow: demand.reduce((sum, row) => sum + row.waiting + row.assigned, 0),
         busesAvailable: buses.filter((bus) => bus.status === BusStatus.IDLE).length,
       },
       period,

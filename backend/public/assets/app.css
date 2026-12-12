@@ -1,0 +1,42 @@
+:root{color-scheme:light;--blue:#0b3d91;--blue2:#123f8a;--gold:#f2b705;--red:#d7263d;--green:#138a4b;--ink:#121212;--mut:#5b6472;--line:#dfe5ec;--pan:#eef3f7;--bg:#f6f8fb;--card:#fff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+a{color:var(--blue)}
+header.top{background:var(--blue);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header.top h1{font:600 20px/1.2 Inter,system-ui,sans-serif;margin:0;flex:1}
+header.top .pill{color:var(--ink)}
+header.top .who{font-size:13px;color:#cfdcf2}
+main{max-width:1300px;margin:auto;padding:16px;display:grid;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.card h2{font-size:16px;margin:0 0 10px}
+.grid2{display:grid;gap:16px;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.kpis{display:grid;gap:10px;grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:800px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.kpi b{display:block;font-size:26px;line-height:1.1}.kpi span{color:var(--mut);font-size:13px}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:8px;padding:10px 14px;min-height:44px;font:600 15px Inter,system-ui,sans-serif;cursor:pointer}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.gold{background:var(--gold);color:#1a1300}.btn.red{background:var(--red)}.btn.green{background:var(--green)}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.sm{min-height:34px;padding:6px 10px;font-size:13px}
+input,select{font:16px Inter,system-ui,sans-serif;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);min-height:44px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;background:var(--pan)}
+.pill.IDLE{background:#e6ecf3}.pill.ASSIGNED,.pill.EN_ROUTE{background:#fde9a6;color:#5a4400}.pill.BOARDING{background:#cdeedb;color:#0b5a30}.pill.ON_TRIP{background:#d6e3fb;color:#0b3d91}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:7px 4px;border-bottom:1px solid var(--line)}th{color:var(--mut);font-weight:500}
+.bar{display:grid;grid-template-columns:150px minmax(0,1fr) 36px;gap:8px;align-items:center;padding:4px 0;font-size:14px}
+.trk{background:var(--pan);border-radius:6px;height:18px;overflow:hidden}.trk i{display:block;height:100%;background:var(--blue);transition:width .4s}.trk i.hot{background:var(--red)}
+.alert{border-left:4px solid var(--red);background:#fff1f2;padding:10px 12px;border-radius:8px;margin:8px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.alert p{margin:0;flex:1 1 240px}
+.muted{color:var(--mut);font-size:13px}
+.map{height:360px;border-radius:10px;border:1px solid var(--line)}
+.feed{max-height:220px;overflow-y:auto;font-size:14px}.feed div{padding:6px 0;border-bottom:1px solid var(--line)}
+.banner{padding:12px 14px;border-radius:10px;font-weight:600;margin:10px 0}
+.banner.ok{background:#cdeedb;color:#0b5a30}.banner.bad{background:#fde0e3;color:#8a1020}.banner.info{background:#fde9a6;color:#5a4400}
+.meter{height:14px;background:var(--pan);border-radius:7px;overflow:hidden;margin:6px 0}.meter i{display:block;height:100%;background:var(--gold);transition:width .3s}
+.login{max-width:380px;margin:40px auto}.login form{display:grid;gap:10px}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#121212;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:9999;max-width:90vw}
+.bus-icon{background:var(--gold);color:#1a1300;border:2px solid #1a1300;border-radius:6px;font:700 11px Inter,system-ui,sans-serif;text-align:center;line-height:16px;white-space:nowrap}
+.hidden{display:none!important}
