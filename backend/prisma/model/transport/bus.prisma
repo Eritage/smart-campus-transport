@@ -1,0 +1,26 @@
+model Bus {
+  id             String    @id @default(uuid())
+  label          String    @unique // e.g. BUS-01
+  plateNumber    String    @unique @map("plate_number")
+  capacity       Int
+  passengerCount Int       @default(0) @map("passenger_count")
+  status         BusStatus @default(IDLE)
+  latitude       Float?
+  longitude      Float?
+  lastLocationAt DateTime? @map("last_location_at")
+  isActive       Boolean   @default(true) @map("is_active")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  driverId String? @unique @map("driver_id")
+  driver   User?   @relation("BusDriver", fields: [driverId], references: [id])
+
+  currentStopId String?  @map("current_stop_id")
+  currentStop   BusStop? @relation("BusCurrentStop", fields: [currentStopId], references: [id])
+
+  dispatches     Dispatch[]
+  boardedTickets Ticket[]     @relation("TicketBoardedBus")
+  queueEntries   QueueEntry[]
+
+  @@map("buses")
+}

@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smart campus transport</title>
+<meta name="claude:search" content="Interactive hackathon prototype of a smart campus bus system. A simulated WhatsApp chat lets a student buy a QR ticket and join a virtual queue, a coordinator dashboard shows waiting students per stop on a live map and recommends buses, and a driver app scans tickets and counts passengers. Blue and gold three-panel layout, like a transit control room.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1622);--ink:light-dark(#121212,#e9eef5);--mut:light-dark(#5b6472,#9aa6b8);--line:light-dark(#dfe5ec,#223042);--pan:light-dark(#eef3f7,#152131);--blue:#0b3d91;--gold:#f2b705;--red:#d7263d;--ok:#138a4b;--card:light-dark(#fff,#111c2a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--blue);color:#fff;padding:16px 20px 0}
+header .in{max-width:1400px;margin:auto}
+h1{font:600 clamp(26px,3.4vw,40px)/1.05 "Source Serif 4",Georgia,serif;margin:0 0 4px}
+header p{margin:0 0 12px;color:#cfdcf2;max-width:70ch}
+.tabs{display:flex;gap:4px}
+.tabs button{background:transparent;color:#cfdcf2;border:0;border-bottom:3px solid transparent;padding:10px 14px;font:600 15px Inter;cursor:pointer;min-height:44px}
+.tabs button.on{color:#fff;border-color:var(--gold)}
+main{max-width:1400px;margin:auto;padding:16px;display:grid;gap:16px;grid-template-columns:360px minmax(0,1.5fr) minmax(0,1fr);align-items:start}
+@media(min-width:1100px){.tabs{display:none}}
+@media(max-width:1099px){main{grid-template-columns:minmax(0,1fr)}main>section{display:none}main>section.on{display:block}}
+h2{font:600 18px/1.2 Inter;margin:0 0 10px}
+h3{font:600 14px Inter;margin:14px 0 6px;color:var(--mut)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+button{font:inherit}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:8px;padding:10px 14px;min-height:44px;font-weight:600;cursor:pointer}
+.btn.gold{background:var(--gold);color:#1a1300}.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn:focus-visible,.opt:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input,select{font:16px Inter;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);min-height:44px}
+/* phone */
+.phone{background:#111;border-radius:34px;padding:10px;max-width:360px;margin:auto}
+.scr{border-radius:26px;overflow:hidden;background:#efe7dd;display:flex;flex-direction:column;height:640px}
+.wa{background:#075e54;color:#fff;padding:12px 14px;display:flex;gap:10px;align-items:center}
+.wa b{display:block;font-size:15px}.wa small{color:#bfe3dc}
+.av{width:36px;height:36px;border-radius:50%;background:var(--gold);color:#1a1300;display:grid;place-items:center;font-weight:700}
+#chat{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:6px;color:#111}
+.m{max-width:84%;padding:7px 10px;border-radius:9px;background:#fff;font-size:14px;box-shadow:0 1px 0 #0001;white-space:pre-line}
+.m.me{align-self:flex-end;background:#d9fdd3}
+.m small{display:block;text-align:right;color:#777;font-size:11px}
+.opts{display:flex;flex-direction:column;gap:4px;max-width:84%}
+.opt{background:#fff;color:#027eb5;border:0;border-radius:9px;padding:9px;min-height:40px;font-weight:600;cursor:pointer;box-shadow:0 1px 0 #0001}
+.opt:disabled{color:#aaa;cursor:default}
+.tk{background:#fff;border-radius:9px;padding:10px;max-width:84%;text-align:center;font-size:13px}
+.tk svg{width:150px;height:150px;display:block;margin:6px auto}
+.bar{display:flex;gap:6px;padding:8px;background:#f0f0f0}
+.bar input{flex:1;border-radius:20px;border:0;background:#fff;color:#111}
+.bar button{border-radius:50%;width:44px;background:#00a884;color:#fff;border:0;font-weight:700;cursor:pointer}
+/* dash */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+@media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{background:var(--pan);border-radius:10px;padding:10px}
+.kpi b{display:block;font-size:26px;line-height:1.1}.kpi span{color:var(--mut);font-size:13px}
+#map{width:100%;height:auto;background:light-dark(#e7f0e2,#14241a);border-radius:10px;display:block}
+.row{display:grid;grid-template-columns:110px minmax(0,1fr) 34px;gap:8px;align-items:center;padding:4px 0;font-size:14px}
+.trk{background:var(--pan);border-radius:6px;height:18px;overflow:hidden}
+.trk i{display:block;height:100%;background:var(--blue);transition:width .4s}
+.trk i.hot{background:var(--red)}
+.alert{border-left:4px solid var(--red);background:light-dark(#fff1f2,#2a1418);padding:10px 12px;border-radius:8px;margin:8px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.alert p{margin:0;flex:1 1 220px}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}th{color:var(--mut);font-weight:500}
+.pill{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:600;background:var(--pan)}
+.pill.enroute{background:#fde9a6;color:#5a4400}.pill.boarding{background:#cdeedb;color:#0b5a30}.pill.depart{background:#d6e3fb;color:#0b3d91}
+.flex{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.res{padding:12px;border-radius:10px;margin:10px 0;font-weight:600}
+.res.ok{background:#cdeedb;color:#0b5a30}.res.bad{background:#fde0e3;color:#8a1020}
+.meter{height:14px;background:var(--pan);border-radius:7px;overflow:hidden;margin:6px 0}.meter i{display:block;height:100%;background:var(--gold);transition:width .3s}
+.big{font-size:34px;font-weight:700;line-height:1}
+.list{max-height:240px;overflow-y:auto}
+.li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+.li .btn{min-height:36px;padding:6px 10px}
+.note{color:var(--mut);font-size:13px;margin-top:10px}
+.me-tag{background:var(--gold);color:#1a1300;border-radius:4px;padding:0 4px;font-size:12px;font-weight:700}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header><div class="in">
+<h1>Smart campus transport</h1>
+<p>No paper tickets, no tally queue. Students book on WhatsApp, coordinators see demand per stop live, and drivers scan QR tickets to count passengers.</p>
+<nav class="tabs" id="tabs"><button data-t="stu" class="on">Student (WhatsApp)</button><button data-t="adm">Coordinator</button><button data-t="drv">Driver</button></nav>
+</div></header>
+<main>
+<section id="stu" class="on">
+<h2>Student on WhatsApp</h2>
+<div class="phone"><div class="scr">
+<div class="wa"><div class="av">CT</div><div><b>Campus Transport</b><small>Official transport number · online</small></div></div>
+<div id="chat"></div>
+<form class="bar" id="bar"><input id="msg" placeholder="Type hi or menu" autocomplete="off"><button aria-label="Send">›</button></form>
+</div></div>
+<p class="note">Try: Buy a ticket → pay (test) → Join queue. Then watch the coordinator and driver panels.</p>
+</section>
+
+<section id="adm">
+<div class="box">
+<div class="flex" style="justify-content:space-between"><h2 style="margin:0">Coordinator dashboard</h2>
+<label class="flex" style="font-size:14px">Period <select id="mode"><option value="am">Morning peak: gate → campus</option><option value="pm">Evening peak: campus → gate</option><option value="off">Off-peak</option></select></label></div>
+<div class="kpis" style="margin-top:12px" id="kpis"></div>
+<div id="alerts"></div>
+<svg id="map" viewBox="0 0 520 300" role="img" aria-label="Campus map with stops and buses"></svg>
+<h3>Students waiting per stop (alert at <span id="thv"></span>)</h3>
+<div id="demand"></div>
+<h3>Fleet</h3>
+<div class="scroll"><table><thead><tr><th>Bus</th><th>Status</th><th>Assigned</th><th>Seats</th></tr></thead><tbody id="fleet"></tbody></table></div>
+<p class="note">Sample data: other students joining queues are simulated so the dashboard moves during the demo.</p>
+</div>
+</section>
+
+<section id="drv">
+<div class="box">
+<h2>Driver app</h2>
+<label class="flex" style="font-size:14px">Signed in as <select id="busSel"></select></label>
+<div id="drvBody"></div>
+</div>
+</section>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s);
+const STOPS=[
+ {id:'gate',n:'Main Gate',x:60,y:250,out:true},
+ {id:'moremi',n:'Moremi Hall',x:150,y:170},
+ {id:'awo',n:'Awo Hall',x:110,y:80},
+ {id:'sub',n:'SUB',x:260,y:150},
+ {id:'oduduwa',n:'Oduduwa Hall',x:300,y:70},
+ {id:'etf',n:'ETF',x:380,y:130},
+ {id:'tech',n:'Faculty of Tech',x:460,y:60},
+ {id:'angola',n:'Angola Hall',x:440,y:230}];
+const S=Object.fromEntries(STOPS.map(s=>[s.id,s]));
+const FARE={gate:100,moremi:100,awo:100,sub:100,oduduwa:100,etf:100,tech:150,angola:150};
+const ROADS=[['gate','moremi'],['moremi','awo'],['moremi','sub'],['sub','oduduwa'],['sub','etf'],['etf','tech'],['etf','angola'],['awo','oduduwa'],['oduduwa','tech'],['sub','angola']];
+const buses=[
+ {id:'BUS-01',drv:'Mr Adeyemi',cap:18,pax:0,x:60,y:250,st:'idle',to:null},
+ {id:'BUS-02',drv:'Mr Okafor',cap:18,pax:0,x:260,y:150,st:'idle',to:null},
+ {id:'BUS-03',drv:'Mrs Bello',cap:14,pax:0,x:440,y:230,st:'idle',to:null}];
+let queue=[], tickets={}, me={ticket:null,stop:null}, stats={sold:0,rev:0,boarded:0}, TH=5, lastScan=null, seq=1;
+const names=['Tolu','Ife','Chidi','Amaka','Seun','Bisi','Kunle','Zainab','Femi','Ngozi','Dayo','Halima','Uche','Bola','Kemi','Musa'];
+const hr=new Date().getHours();
+$('#mode').value=hr<12?'am':(hr>=15&&hr<18?'pm':'off');
+const ref=()=>'OAU-'+Math.random().toString(36).slice(2,6).toUpperCase()+(seq++);
+function mkTicket(dest,who){const r=ref();tickets[r]={dest,who,paid:true,used:false};stats.sold++;stats.rev+=FARE[dest];return r}
+function addQ(stop,dest,who,r,mine){queue.push({stop,dest,who,ref:r,mine,t:Date.now()})}
+// seed
+[['moremi','gate',4],['sub','gate',3],['gate','sub',2],['etf','gate',2],['awo','oduduwa',1]].forEach(([s,d,n])=>{for(let i=0;i<n;i++){const w=names[Math.random()*names.length|0];addQ(s,d,w,mkTicket(d,w))}});
+
+/* ---------- QR ---------- */
+function qr(txt){let h=0;for(const c of txt)h=(h*31+c.charCodeAt(0))>>>0;const N=21;let r='';const rnd=()=>{h^=h<<13;h^=h>>>17;h^=h<<5;return(h>>>0)%100};
+ const fin=(x,y)=>`<rect x="${x}" y="${y}" width="7" height="7"/><rect x="${x+1}" y="${y+1}" width="5" height="5" fill="#fff"/><rect x="${x+2}" y="${y+2}" width="3" height="3"/>`;
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){if((x<8&&y<8)||(x>12&&y<8)||(x<8&&y>12))continue;if(rnd()<48)r+=`<rect x="${x}" y="${y}" width="1" height="1"/>`}
+ return `<svg viewBox="-1 -1 23 23" shape-rendering="crispEdges"><rect x="-1" y="-1" width="23" height="23" fill="#fff"/>${fin(0,0)}${fin(14,0)}${fin(0,14)}${r}</svg>`}
+
+/* ---------- chat ---------- */
+const chat=$('#chat');
+const tm=()=>new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+function say(t,mine){const d=document.createElement('div');d.className='m'+(mine?' me':'');d.textContent=t;const s=document.createElement('small');s.textContent=tm();d.append(s);chat.append(d);chat.scrollTop=1e9}
+function opts(list){chat.querySelectorAll('.opt').forEach(b=>b.disabled=true);const w=document.createElement('div');w.className='opts';
+ list.forEach(([label,fn])=>{const b=document.createElement('button');b.className='opt';b.textContent=label;b.onclick=()=>{if(b.disabled)return;say(label,true);w.querySelectorAll('button').forEach(x=>x.disabled=true);setTimeout(fn,450)};w.append(b)});chat.append(w);chat.scrollTop=1e9}
+function bot(t,o){setTimeout(()=>{say(t);if(o)opts(o)},250)}
+function menu(){bot('Welcome to OAU Campus Transport. What would you like to do?',[['Buy a ticket',buy],['Join queue',join],['Track a bus',track],['My tickets',mine],['Find a bus stop',find]])}
+function buy(){bot('Where are you going?',STOPS.map(s=>[s.n+' · ₦'+FARE[s.id],()=>pay(s.id)]))}
+function pay(d){bot(`Ticket to ${S[d].n}\nFare: ₦${FARE[d]}\nPay with the test payment provider.`,[['Pay ₦'+FARE[d]+' (test mode)',()=>{
+ bot('Opening secure payment… (test card 4084 0840 8408 4081)');
+ setTimeout(()=>bot('Waiting for verified payment webhook…'),900);
+ setTimeout(()=>{const r=mkTicket(d,'You');me.ticket=r;me.dest=d;
+  const t=document.createElement('div');t.className='tk';t.innerHTML=`<b>Payment confirmed</b>${qr(r)}<b>${r}</b><br>To ${S[d].n} · ₦${FARE[d]}<br><span style="color:#138a4b">Valid · unused</span>`;chat.append(t);chat.scrollTop=1e9;render();
+  bot('Show this QR code when boarding. Want to join the queue now?',[['Join queue',join],['Main menu',menu]])},2000)}],['Cancel',menu]])}
+function join(){if(!me.ticket||tickets[me.ticket].used){bot('You need a valid ticket first.',[['Buy a ticket',buy],['Main menu',menu]]);return}
+ if(me.stop){bot(`You are already in the queue at ${S[me.stop].n}. Position ${pos()}.`,[['Track a bus',track],['Main menu',menu]]);return}
+ bot('Where are you now? Pick a stop or share your location.',[['Share my location',()=>{bot('Location received. Nearest recognised stop: Moremi Hall (120 m). Confirm?',[['Confirm Moremi Hall',()=>q('moremi')],['Pick another stop',join]])}],...STOPS.filter(s=>s.id!==me.dest).map(s=>[s.n,()=>q(s.id)])])}
+function q(s){me.stop=s;addQ(s,me.dest,'You',me.ticket,true);render();bot(`You are in the virtual queue at ${S[s].n} → ${S[me.dest].n}.\nPosition: ${pos()} · ${cnt(s)} waiting.\nWe will message you when a bus is assigned.`,[['Track a bus',track],['Main menu',menu]])}
+const cnt=s=>queue.filter(x=>x.stop===s).length;
+const pos=()=>{const l=queue.filter(x=>x.stop===me.stop);return l.findIndex(x=>x.mine)+1};
+function track(){const b=me.stop&&buses.find(b=>b.to===me.stop);
+ if(b){bot(`${b.id} (${b.drv}) is coming to ${S[me.stop].n}.\nETA about ${eta(b)} min · ${b.cap-b.pax} seats free.`,[['Refresh',track],['Main menu',menu]])}
+ else bot(`No bus assigned to your stop yet. ${buses.filter(b=>b.st==='idle').length} buses are free on campus.`,[['Refresh',track],['Main menu',menu]])}
+function mine(){if(!me.ticket){bot('You have no tickets yet.',[['Buy a ticket',buy],['Main menu',menu]]);return}const t=tickets[me.ticket];bot(`${me.ticket} · to ${S[t.dest].n} · ${t.used?'Used':'Valid, unused'}`,[['Main menu',menu]])}
+function find(){bot('Recognised stops:\n'+STOPS.map(s=>`• ${s.n} (${cnt(s.id)} waiting)`).join('\n'),[['Main menu',menu]])}
+$('#bar').onsubmit=e=>{e.preventDefault();const v=$('#msg').value.trim();if(!v)return;say(v,true);$('#msg').value='';
+ const l=v.toLowerCase();if(l.includes('ticket')&&!l.includes('my'))buy();else if(l.includes('queue'))join();else if(l.includes('track'))track();else menu()};
+function notify(t){say(t);chat.scrollTop=1e9}
+
+/* ---------- sim ---------- */
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const eta=b=>Math.max(1,Math.round(dist(b,S[b.to])/40));
+function recommend(stop){return buses.filter(b=>b.st==='idle').sort((a,b)=>dist(a,S[stop])-dist(b,S[stop]))[0]}
+function dispatch(bid,stop){const b=buses.find(x=>x.id===bid);b.to=stop;b.st='enroute';$('#busSel').value=bid;res='';
+ if(me.stop===stop)notify(`Bus assigned: ${b.id} is heading to ${S[stop].n}. ETA about ${eta(b)} min. Keep your QR ticket ready.`);render()}
+function arrive(b){b.st='boarding';if(me.stop===b.to)notify(`${b.id} has arrived at ${S[b.to].n}. Ready for boarding. Show your QR code to the driver.`);render()}
+function depart(b){b.st='depart';b.to=b.to==='gate'?'sub':'gate';render()}
+setInterval(()=>{let ch=false;buses.forEach(b=>{if((b.st==='enroute'||b.st==='depart')&&b.to){const t=S[b.to],d=dist(b,t);if(d<3){b.x=t.x;b.y=t.y;
+ if(b.st==='enroute')arrive(b);else{b.pax=0;b.st='idle';b.to=null;render()}}else{b.x+=(t.x-b.x)/d*3;b.y+=(t.y-b.y)/d*3;ch=true}}});if(ch)drawBuses()},60);
+setInterval(()=>{const m=$('#mode').value;const inside=STOPS.filter(s=>!s.out);let s,d;
+ if(m==='am'){s=Math.random()<.7?'gate':inside[Math.random()*inside.length|0].id;d=s==='gate'?['sub','etf','tech','oduduwa'][Math.random()*4|0]:'sub'}
+ else if(m==='pm'){s=inside[Math.random()*inside.length|0].id;d='gate'}
+ else{s=STOPS[Math.random()*STOPS.length|0].id;d=s==='gate'?'sub':'gate'}
+ const bs=buses.find(b=>b.to===s&&b.st!=='depart');if(bs&&bs.st==='boarding')return;
+ const w=names[Math.random()*names.length|0];addQ(s,d,w,mkTicket(d,w));render()},4000);
+
+/* ---------- dashboard ---------- */
+$('#thv').textContent=TH;
+function drawMap(){const m=$('#map');
+ m.innerHTML=ROADS.map(([a,b])=>`<line x1="${S[a].x}" y1="${S[a].y}" x2="${S[b].x}" y2="${S[b].y}" stroke="#b8a98f" stroke-width="7" stroke-linecap="round"/>`).join('')
+ +STOPS.map(s=>{const c=cnt(s.id),r=8+Math.min(c,14);return`<g><circle cx="${s.x}" cy="${s.y}" r="${r}" fill="${c>=TH?'#d7263d':'#0b3d91'}" fill-opacity=".85" stroke="#fff" stroke-width="2"/><text x="${s.x}" y="${s.y+4}" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">${c}</text><text x="${s.x}" y="${s.y-r-5}" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">${s.n}</text></g>`}).join('')
+ +'<g id="bl"></g>';drawBuses()}
+function drawBuses(){const g=$('#bl');if(!g)return;g.innerHTML=buses.map(b=>`<g transform="translate(${b.x-20},${b.y+12})"><rect width="40" height="16" rx="4" fill="#f2b705" stroke="#1a1300"/><text x="20" y="12" text-anchor="middle" font-size="10" font-weight="700" fill="#1a1300">${b.id.slice(4)}</text></g>`).join('')}
+function render(){
+ const wait=queue.length;
+ $('#kpis').innerHTML=[[wait,'Students waiting'],[stats.sold,'Tickets sold today'],['₦'+stats.rev.toLocaleString(),'Revenue'],[stats.boarded,'Boarded by QR']].map(([b,s])=>`<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join('');
+ const max=Math.max(TH*2,...STOPS.map(s=>cnt(s.id)));
+ $('#demand').innerHTML=STOPS.map(s=>{const c=cnt(s.id);const dirs={};queue.filter(x=>x.stop===s.id).forEach(x=>dirs[x.dest]=(dirs[x.dest]||0)+1);const top=Object.entries(dirs).sort((a,b)=>b[1]-a[1])[0];
+  return`<div class="row"><span>${s.n}${me.stop===s.id?' <span class="me-tag">you</span>':''}</span><div class="trk" title="${top?'Mostly to '+S[top[0]].n:''}"><i class="${c>=TH?'hot':''}" style="width:${c/max*100}%"></i></div><b>${c}</b></div>`}).join('');
+ $('#alerts').innerHTML=STOPS.filter(s=>cnt(s.id)>=TH&&!buses.some(b=>b.to===s.id&&b.st!=='depart')).map(s=>{const r=recommend(s.id);
+  return`<div class="alert"><p><b>${s.n}: ${cnt(s.id)} students waiting.</b> ${r?`Recommended: ${r.id} (nearest free, ${r.cap-r.pax} seats).`:'No free bus right now.'}</p>${r?`<select data-s="${s.id}" aria-label="Bus to send">${buses.filter(b=>b.st==='idle').map(b=>`<option ${b===r?'selected':''}>${b.id}</option>`).join('')}</select><button class="btn" data-go="${s.id}">Approve dispatch</button>`:''}</div>`}).join('');
+ $('#fleet').innerHTML=buses.map(b=>`<tr><td><b>${b.id}</b><br><span style="color:var(--mut);font-size:12px">${b.drv}</span></td><td><span class="pill ${b.st}">${{idle:'Idle',enroute:'En route',boarding:'Boarding',depart:'Departed'}[b.st]}</span></td><td>${b.to?S[b.to].n:'–'}</td><td>${b.pax}/${b.cap}</td></tr>`).join('');
+ drawMap();drv()}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){const s=g.dataset.go;dispatch(document.querySelector(`select[data-s="${s}"]`).value,s)}});
+
+/* ---------- driver ---------- */
+$('#busSel').innerHTML=buses.map(b=>`<option>${b.id}</option>`).join('');
+let res='';
+function drv(){const keep=$('#scanI')?.value||'';const b=buses.find(x=>x.id===$('#busSel').value);const here=b.to&&b.st==='boarding'?queue.filter(x=>x.stop===b.to):[];
+ let h=`<div class="kpi" style="margin:12px 0"><span>${b.drv}</span><div class="flex" style="justify-content:space-between"><div><div class="big">${b.pax}<span style="font-size:18px;color:var(--mut)">/${b.cap}</span></div><span>passengers · ${b.cap-b.pax} seats left</span></div><span class="pill ${b.st}">${{idle:'Waiting for assignment',enroute:'Driving to pickup',boarding:'Boarding',depart:'On trip'}[b.st]}</span></div><div class="meter"><i style="width:${b.pax/b.cap*100}%"></i></div></div>`;
+ if(b.st==='enroute')h+=`<div class="res ok" style="background:#fde9a6;color:#5a4400">New pickup: ${S[b.to].n}, ${cnt(b.to)} students. ETA ${eta(b)} min.</div>`;
+ if(b.st==='idle')h+=`<p class="note">No assignment yet. The coordinator approves dispatches from the dashboard.</p>`;
+ if(b.st==='boarding'){h+=`<h3>Scan ticket QR</h3><form class="flex" id="scanF"><input id="scanI" placeholder="Ticket ref, e.g. OAU-XXXX1" style="flex:1 1 160px"><button class="btn gold">Scan</button></form>${res}
+ <h3>Waiting at ${S[b.to].n} (${here.length})</h3><div class="list">${here.map(x=>`<div class="li"><span>${x.who==='You'?'<span class="me-tag">you</span> ':''}${x.who} · ${x.ref}<br><span style="color:var(--mut);font-size:12px">to ${S[x.dest].n}</span></span><button class="btn ghost" data-scan="${x.ref}">Scan QR</button></div>`).join('')||'<p class="note">Stop is clear.</p>'}</div>
+ <div class="flex" style="margin-top:10px">${lastScan?`<button class="btn ghost" data-scan="${lastScan}">Re-scan last ticket</button>`:''}<button class="btn" id="dep">Depart</button></div>`}
+ else if(res)h+=res;
+ $('#drvBody').innerHTML=h;if(keep&&$('#scanI'))$('#scanI').value=keep;
+ const f=$('#scanF');if(f)f.onsubmit=e=>{e.preventDefault();scan($('#scanI').value.trim().toUpperCase())};
+ const d=$('#dep');if(d)d.onclick=()=>{res='';depart(b)}}
+function scan(r){const b=buses.find(x=>x.id===$('#busSel').value);const t=tickets[r];
+ if(!t)res=`<div class="res bad">Rejected: ${r||'empty'} is not a valid ticket.</div>`;
+ else if(!t.paid)res=`<div class="res bad">Rejected: payment not confirmed.</div>`;
+ else if(t.used)res=`<div class="res bad">Rejected: ${r} was already used. Duplicate boarding blocked.</div>`;
+ else if(b.pax>=b.cap)res=`<div class="res bad">Bus full: ${b.cap} of ${b.cap} seats taken.</div>`;
+ else{t.used=true;b.pax++;stats.boarded++;lastScan=r;queue=queue.filter(x=>x.ref!==r);res=`<div class="res ok">Valid: ${r} to ${S[t.dest].n}. Passenger ${b.pax}/${b.cap}.</div>`;
+  if(r===me.ticket){me.stop=null;notify(`Ticket ${r} scanned on ${b.id}. Have a safe trip!`)}}
+ render()}
+document.addEventListener('click',e=>{const s=e.target.closest('[data-scan]');if(s)scan(s.dataset.scan)});
+$('#busSel').onchange=()=>{res='';drv()};
+$('#mode').onchange=render;
+
+/* tabs */
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button,main>section').forEach(x=>x.classList.remove('on'));b.classList.add('on');$('#'+b.dataset.t).classList.add('on')});
+
+render();menu();
+}
+</script></body></html>

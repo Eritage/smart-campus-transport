@@ -1,0 +1,60 @@
+//Users
+enum UserRole {
+  ADMIN
+  DRIVER
+}
+
+//Transport
+enum StopType {
+  GATE
+  CAMPUS
+}
+
+enum BusStatus {
+  IDLE
+  ASSIGNED
+  EN_ROUTE
+  BOARDING
+  ON_TRIP
+  OFFLINE
+}
+
+//Tickets & payments
+enum TicketStatus {
+  PENDING_PAYMENT
+  PAID
+  USED
+  EXPIRED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCESS
+  FAILED
+}
+
+enum PaymentProvider {
+  PAYSTACK
+  MOCK
+}
+
+//Queue & dispatch
+enum QueueStatus {
+  WAITING
+  ASSIGNED
+  BOARDED
+  LEFT
+}
+
+enum DispatchStatus {
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+enum TravelPeriod {
+  MORNING_PEAK
+  EVENING_PEAK
+  OFF_PEAK
+}

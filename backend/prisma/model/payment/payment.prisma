@@ -1,0 +1,16 @@
+model Payment {
+  id        String          @id @default(uuid())
+  amount    Float
+  provider  PaymentProvider
+  status    PaymentStatus   @default(PENDING)
+  reference String          @unique // provider reference (idempotency key)
+  paidAt    DateTime?       @map("paid_at")
+  rawEvent  Json?           @map("raw_event")
+  createdAt DateTime        @default(now()) @map("created_at")
+  updatedAt DateTime        @updatedAt @map("updated_at")
+
+  ticketId String @unique @map("ticket_id")
+  ticket   Ticket @relation(fields: [ticketId], references: [id])
+
+  @@map("payments")
+}

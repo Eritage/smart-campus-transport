@@ -1,0 +1,10 @@
+// Smart Campus Transport schema. Models live in prisma/model/**, enums in prisma/enum.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}

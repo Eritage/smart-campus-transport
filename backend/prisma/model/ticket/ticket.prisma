@@ -1,0 +1,26 @@
+model Ticket {
+  id        String       @id @default(uuid())
+  reference String       @unique
+  fare      Float
+  status    TicketStatus @default(PENDING_PAYMENT)
+  paidAt    DateTime?    @map("paid_at")
+  usedAt    DateTime?    @map("used_at")
+  expiresAt DateTime     @map("expires_at")
+  createdAt DateTime     @default(now()) @map("created_at")
+  updatedAt DateTime     @updatedAt @map("updated_at")
+
+  studentId String  @map("student_id")
+  student   Student @relation(fields: [studentId], references: [id])
+
+  destinationStopId String  @map("destination_stop_id")
+  destinationStop   BusStop @relation("TicketDestination", fields: [destinationStopId], references: [id])
+
+  boardedBusId String? @map("boarded_bus_id")
+  boardedBus   Bus?    @relation("TicketBoardedBus", fields: [boardedBusId], references: [id])
+
+  payment    Payment?
+  queueEntry QueueEntry?
+
+  @@index([studentId])
+  @@map("tickets")
+}

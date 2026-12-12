@@ -1,0 +1,26 @@
+model QueueEntry {
+  id         String      @id @default(uuid())
+  status     QueueStatus @default(WAITING)
+  joinedAt   DateTime    @default(now()) @map("joined_at")
+  assignedAt DateTime?   @map("assigned_at")
+  boardedAt  DateTime?   @map("boarded_at")
+  leftAt     DateTime?   @map("left_at")
+
+  studentId String  @map("student_id")
+  student   Student @relation(fields: [studentId], references: [id])
+
+  ticketId String @unique @map("ticket_id")
+  ticket   Ticket @relation(fields: [ticketId], references: [id])
+
+  stopId String  @map("stop_id")
+  stop   BusStop @relation("QueueStop", fields: [stopId], references: [id])
+
+  destinationStopId String  @map("destination_stop_id")
+  destinationStop   BusStop @relation("QueueDestination", fields: [destinationStopId], references: [id])
+
+  busId String? @map("bus_id")
+  bus   Bus?    @relation(fields: [busId], references: [id])
+
+  @@index([stopId, status])
+  @@map("queue_entries")
+}

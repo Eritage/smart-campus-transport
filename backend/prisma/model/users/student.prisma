@@ -1,0 +1,13 @@
+model Student {
+  id        String   @id @default(uuid())
+  phone     String   @unique
+  name      String?
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  tickets      Ticket[]
+  queueEntries QueueEntry[]
+  chatSession  ChatSession?
+
+  @@map("students")
+}

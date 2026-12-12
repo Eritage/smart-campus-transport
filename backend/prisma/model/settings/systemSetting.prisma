@@ -1,0 +1,12 @@
+model SystemSetting {
+  id                  Int      @id @default(1)
+  demandThreshold     Int      @default(5) @map("demand_threshold")
+  morningPeakStart    String   @default("06:30") @map("morning_peak_start")
+  morningPeakEnd      String   @default("10:00") @map("morning_peak_end")
+  eveningPeakStart    String   @default("15:00") @map("evening_peak_start")
+  eveningPeakEnd      String   @default("18:00") @map("evening_peak_end")
+  ticketValidityHours Int      @default(12) @map("ticket_validity_hours")
+  updatedAt           DateTime @updatedAt @map("updated_at")
+
+  @@map("system_settings")
+}

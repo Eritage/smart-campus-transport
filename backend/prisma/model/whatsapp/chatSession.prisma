@@ -1,0 +1,11 @@
+model ChatSession {
+  id        String   @id @default(uuid())
+  step      String   @default("MENU")
+  data      Json?
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  studentId String  @unique @map("student_id")
+  student   Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@map("chat_sessions")
+}

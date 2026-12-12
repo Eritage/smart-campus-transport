@@ -1,0 +1,21 @@
+model Dispatch {
+  id           String         @id @default(uuid())
+  status       DispatchStatus @default(ACTIVE)
+  waitingCount Int            @map("waiting_count")
+  recommended  Boolean        @default(true)
+  createdAt    DateTime       @default(now()) @map("created_at")
+  arrivedAt    DateTime?      @map("arrived_at")
+  completedAt  DateTime?      @map("completed_at")
+
+  busId String @map("bus_id")
+  bus   Bus    @relation(fields: [busId], references: [id])
+
+  stopId String  @map("stop_id")
+  stop   BusStop @relation(fields: [stopId], references: [id])
+
+  approvedById String? @map("approved_by_id")
+  approvedBy   User?   @relation("DispatchApprover", fields: [approvedById], references: [id])
+
+  @@index([stopId, status])
+  @@map("dispatches")
+}
