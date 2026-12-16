@@ -14,16 +14,8 @@
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(map);
     stopLayer = L.layerGroup().addTo(map);
 
-    const { settings } = await API.get("/admin/settings");
-    $("#settings").demandThreshold.value = settings.demandThreshold;
-    $("#settings").onsubmit = async (e) => {
-      e.preventDefault();
-      try {
-        await API.patch("/admin/settings", { demandThreshold: Number(e.target.demandThreshold.value) });
-        API.toast("Settings saved");
-        load();
-      } catch (err) { API.toast(err.message); }
-    };
+    window.AdminApp = { map, reload: () => load(), user };
+    window.dispatchEvent(new Event("admin:ready"));
 
     await load(true);
     connectSocket();

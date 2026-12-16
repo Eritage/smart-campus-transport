@@ -3,6 +3,7 @@
 <title>Coordinator dashboard · Campus Transport</title>
 <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="/assets/app.css">
+<style>.form{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));align-items:end;background:var(--pan);padding:12px;border-radius:10px;margin:10px 0}.form label{display:grid;gap:4px;font-size:13px;color:var(--mut)}.form input,.form select{width:100%}.picking #map{outline:4px solid var(--gold);cursor:crosshair}</style>
 </head><body data-role="ADMIN">
 <header class="top"><h1>Coordinator dashboard</h1><span class="pill" id="period">…</span><span class="who" id="who"></span><button class="btn ghost sm hidden" id="logout">Log out</button></header>
 
@@ -24,14 +25,23 @@
     <div class="card"><h2>Fleet</h2>
       <table><thead><tr><th>Bus</th><th>Status</th><th>Pickup</th><th>Seats</th><th></th></tr></thead><tbody id="fleet"></tbody></table>
     </div>
-    <div class="card"><h2>Live activity</h2><div class="feed" id="feed"><div class="muted">Waiting for activity…</div></div>
-      <h2 style="margin-top:16px">Settings</h2>
-      <form class="row" id="settings"><label>Alert when waiting ≥ <input name="demandThreshold" type="number" min="1" max="200" style="width:90px"></label><button class="btn sm">Save</button></form>
+    <div class="card"><h2>Live activity</h2><div class="feed" id="feed"><div class="muted">Waiting for activity…</div></div></div>
+  </div>
+  <div class="card" id="manage">
+    <div class="row" style="justify-content:space-between"><h2 style="margin:0">Manage</h2>
+      <nav class="tabs row" role="tablist">
+        <button class="btn sm" data-tab="stops">Bus stops</button>
+        <button class="btn ghost sm" data-tab="buses">Buses</button>
+        <button class="btn ghost sm" data-tab="drivers">Drivers</button>
+        <button class="btn ghost sm" data-tab="settings">Settings</button>
+      </nav>
     </div>
+    <div id="manageBody" style="margin-top:12px"></div>
   </div>
 </main>
 <script src="/vendor/leaflet/leaflet.js"></script>
 <script src="/socket.io/socket.io.js"></script>
 <script src="/assets/api.js"></script>
 <script src="/admin/admin.js"></script>
+<script src="/admin/manage.js"></script>
 </body></html>

@@ -12,6 +12,12 @@ stopRouter.get("/", stopController.getStopsHandler);
 stopRouter.get("/nearest", stopController.getNearestStopHandler);
 
 // admin
+stopRouter.get(
+  "/all",
+  requireAuth,
+  authorize(UserRole.ADMIN),
+  stopController.getAllStopsHandler
+);
 stopRouter.post(
   "/",
   requireAuth,

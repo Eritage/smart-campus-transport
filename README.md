@@ -6,6 +6,16 @@ Digital bus ticketing, virtual queues and live bus dispatch for Obafemi Awolowo 
 - **Coordinators** see how many students are waiting at each stop, get alerts when demand crosses a threshold, and approve the recommended bus.
 - **Drivers** receive pickups, share GPS from their phone, and scan QR tickets. Each ticket boards once, and buses never exceed capacity.
 
+## Live demo
+
+- **App:** `https://<your-render-app>.onrender.com`. Open `/student/`, `/admin/` and `/driver/` from there.
+- **Clickable prototype:** `https://eritage.github.io/smart-campus-transport/`
+- **Demo logins:** `admin@campustransport.test` (coordinator), `driver1@campustransport.test` to `driver3@…` (drivers), password `Password123!`
+
+| Student chat | Coordinator dashboard | Driver app |
+|---|---|---|
+| ![Student chat](docs/screenshots/student-chat.png) | ![Coordinator dashboard](docs/screenshots/coordinator-dashboard.png) | ![Driver app](docs/screenshots/driver-app.png) |
+
 ## Repository layout
 
 | Folder | What it is |
@@ -44,7 +54,7 @@ Once the API is running (locally `http://localhost:4000`, or your Render URL), o
 |---|---|---|
 | `/` | everyone | Landing page linking the three apps |
 | `/student/` | students | WhatsApp-style chat with the real bot: buy ticket, pay, QR code, join queue, live bus updates |
-| `/admin/` | coordinator | Live map, students waiting per stop, alerts with recommended bus, one-tap dispatch / recall, fleet, live activity, alert threshold |
+| `/admin/` | coordinator | Live map, students waiting per stop, alerts with recommended bus, one-tap dispatch / recall, fleet, live activity. **Manage** tab: add/edit stops (pick the location on the map), buses, drivers, peak hours, alert threshold, ticket validity |
 | `/driver/` | drivers | Pickup assignment, live GPS (or "Simulate drive" for demos), camera QR scanning, passenger count, depart / complete |
 
 Logins: `admin@campustransport.test`, `driver1@…` to `driver3@campustransport.test`, password `Password123!`. Each app keeps its own login, so all three can be open in one browser for a demo.
@@ -58,6 +68,18 @@ Logins: `admin@campustransport.test`, `driver1@…` to `driver3@campustransport.
 5. Scan the student's QR with the camera, or type its reference. You get a green check and the passenger count goes up. Scan it again for a red "Already used".
 
 > The camera needs HTTPS (Render gives you that) or `localhost`.
+
+## Deploy (free) in 10 minutes
+
+1. **Render account:** sign up at render.com with GitHub (free, no card).
+2. **Blueprint:** Dashboard → **New → Blueprint** → pick `Eritage/smart-campus-transport` → **Apply**. Render reads `render.yaml`, creates a free Postgres and the API, runs migrations and seeds demo data. The first build takes about 5 minutes.
+3. **Check it:** open `https://<your-app>.onrender.com/health`. You should see `"Healthy"`. Then open `/` for the three apps.
+4. **Fill the live link** at the top of this README.
+5. **Novac payments (optional, after the demo works on test checkout):** Novac dashboard → Settings → API: copy the **test** public and secret keys and set the test webhook URL to `https://<your-app>.onrender.com/api/v1/payments/novac/webhook`. In Render → your service → **Environment**, add `NOVAC_PUBLIC_KEY` and `NOVAC_SECRET_KEY` and change `PAYMENT_PROVIDER` to `NOVAC`. Save, and Render redeploys automatically.
+6. **Fix stop positions:** log in to `/admin/` → **Manage → Bus stops** → **Edit** → **📍 Pick on map** → click the real spot → **Save**.
+7. **GitHub Pages for the prototype (optional):** repo **Settings → Pages** → Deploy from branch → `main` / `/docs`.
+
+> The free Render instance sleeps after about 15 minutes idle. Open `/health` a minute before you present.
 
 ## Team split
 

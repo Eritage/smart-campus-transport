@@ -18,6 +18,10 @@ export class StopService {
     });
   }
 
+  static async getAllStops() {
+    return prisma.busStop.findMany({ orderBy: { name: "asc" } });
+  }
+
   static async getStopById(stopId: string) {
     const stop = await prisma.busStop.findUnique({ where: { id: stopId } });
     appAssert(

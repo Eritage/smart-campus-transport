@@ -25,6 +25,18 @@ export class StopController {
     );
   });
 
+  getAllStopsHandler = catchErrors(async (_req: Request, res: Response) => {
+    const stops = await StopService.getAllStops();
+
+    res.status(OK).json(
+      apiResponse({
+        message: messages[MessageKey.STOPS_FETCHED_SUCCESSFULLY],
+        data: { stops },
+        code: MessageKey.STOPS_FETCHED_SUCCESSFULLY,
+      })
+    );
+  });
+
   getNearestStopHandler = catchErrors(async (req: Request, res: Response) => {
     const query = nearestStopQuerySchema.parse(req.query);
 
