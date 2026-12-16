@@ -51,7 +51,7 @@ Official WhatsApp number with approved message templates · offline QR verificat
 ## Links
 
 - Repo: https://github.com/Eritage/smart-campus-transport
-- Live app: https://<your-render-app>.onrender.com
+- Live app: https://campus-transport-api.onrender.com
 - Prototype: https://eritage.github.io/smart-campus-transport/
 
 ## Demo video shot list (about 2 minutes)

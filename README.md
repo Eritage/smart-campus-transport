@@ -8,7 +8,7 @@ Digital bus ticketing, virtual queues and live bus dispatch for Obafemi Awolowo 
 
 ## Live demo
 
-- **App:** `https://<your-render-app>.onrender.com`. Open `/student/`, `/admin/` and `/driver/` from there.
+- **App:** https://campus-transport-api.onrender.com. Open `/student/`, `/admin/` and `/driver/` from there.
 - **Clickable prototype:** `https://eritage.github.io/smart-campus-transport/`
 - **Demo logins:** `admin@campustransport.test` (coordinator), `driver1@campustransport.test` to `driver3@…` (drivers), password `Password123!`
 
@@ -73,9 +73,9 @@ Logins: `admin@campustransport.test`, `driver1@…` to `driver3@campustransport.
 
 1. **Render account:** sign up at render.com with GitHub (free, no card).
 2. **Blueprint:** Dashboard → **New → Blueprint** → pick `Eritage/smart-campus-transport` → **Apply**. Render reads `render.yaml`, creates a free Postgres and the API, runs migrations and seeds demo data. The first build takes about 5 minutes.
-3. **Check it:** open `https://<your-app>.onrender.com/health`. You should see `"Healthy"`. Then open `/` for the three apps.
+3. **Check it:** open `https://campus-transport-api.onrender.com/health`. You should see `"Healthy"`. Then open `/` for the three apps.
 4. **Fill the live link** at the top of this README.
-5. **Novac payments (optional, after the demo works on test checkout):** Novac dashboard → Settings → API: copy the **test** public and secret keys and set the test webhook URL to `https://<your-app>.onrender.com/api/v1/payments/novac/webhook`. In Render → your service → **Environment**, add `NOVAC_PUBLIC_KEY` and `NOVAC_SECRET_KEY` and change `PAYMENT_PROVIDER` to `NOVAC`. Save, and Render redeploys automatically.
+5. **Novac payments (optional, after the demo works on test checkout):** Novac dashboard → Settings → API: copy the **test** public and secret keys and set the test webhook URL to `https://campus-transport-api.onrender.com/api/v1/payments/novac/webhook`. In Render → your service → **Environment**, add `NOVAC_PUBLIC_KEY` and `NOVAC_SECRET_KEY` and change `PAYMENT_PROVIDER` to `NOVAC`. Save, and Render redeploys automatically.
 6. **Fix stop positions:** log in to `/admin/` → **Manage → Bus stops** → **Edit** → **📍 Pick on map** → click the real spot → **Save**.
 7. **GitHub Pages for the prototype (optional):** repo **Settings → Pages** → Deploy from branch → `main` / `/docs`.
 
